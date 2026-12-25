@@ -1,5 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import vue from "@vitejs/plugin-vue";
+import { APP_NAME } from "./globals";
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -51,6 +52,7 @@ export default defineNuxtConfig({
       htmlAttrs: {
         lang: "en-US",
       },
+      titleTemplate: `%s | ${APP_NAME}`,
     },
     baseURL: "/",
   },
@@ -81,7 +83,7 @@ export default defineNuxtConfig({
 
   site: {
     url: "https://nice-resume.piksail.com/",
-    name: "Nice Resume",
+    name: APP_NAME,
     description: "Resume builder for job applications",
     indexable: false,
   },
