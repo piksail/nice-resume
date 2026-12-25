@@ -1,4 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
+import vue from "@vitejs/plugin-vue";
+import { APP_DESCRIPTION, APP_NAME, APP_URL } from "./globals";
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -20,6 +22,9 @@ export default defineNuxtConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    optimizeDeps: {
+      include: ["@heroicons/vue/16/solid", "vue3-simple-icons"],
+    },
   },
 
   runtimeConfig: {
@@ -27,6 +32,11 @@ export default defineNuxtConfig({
       sentry: {
         dsn: process.env.SENTRY_DSN,
       },
+      appwriteEndpoint: process.env.APPWRITE_ENDPOINT || "https://localhost/v1",
+      appwriteProjectId: process.env.APPWRITE_PROJECT_ID || "",
+      appwriteDatabaseId: process.env.APPWRITE_DATABASE_ID || "",
+      appwriteCollectionId: process.env.APPWRITE_COLLECTION_ID || "",
+      appwriteBucketId: process.env.APPWRITE_BUCKET_ID || "",
     },
   },
 
@@ -42,6 +52,7 @@ export default defineNuxtConfig({
       htmlAttrs: {
         lang: "en-US",
       },
+      titleTemplate: `%s | ${APP_NAME}`,
     },
     baseURL: "/",
   },
@@ -71,9 +82,9 @@ export default defineNuxtConfig({
   },
 
   site: {
-    url: "https://nice-resume.piksail.com/",
-    name: "Nice Resume",
-    description: "Resume builder for job applications",
+    url: APP_URL,
+    name: APP_NAME,
+    description: APP_DESCRIPTION,
     indexable: false,
   },
 
@@ -99,5 +110,11 @@ export default defineNuxtConfig({
 
   sourcemap: {
     client: "hidden",
+  },
+
+  nitro: {
+    rollupConfig: {
+      plugins: [vue()],
+    },
   },
 });
