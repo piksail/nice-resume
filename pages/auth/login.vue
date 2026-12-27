@@ -13,20 +13,48 @@ const appwrite = useAppwrite();
 
 const email = ref("");
 const password = ref("");
+const token = ref("");
 const isLoading = ref(false);
 const error = ref("");
 
+const turnstile = ref();
+
 async function signIn() {
   if (!email.value || !password.value) return;
+
+  if (!token.value) {
+    error.value = "Please complete the security verification.";
+    return;
+  }
+
   isLoading.value = true;
   error.value = "";
+
   try {
+    const verification = await $fetch<{ success: boolean }>(
+      "/api/verify-captcha",
+      {
+        method: "POST",
+        body: {
+          token: token.value,
+        },
+      },
+    );
+
+    if (!verification.success) {
+      throw new Error("Security verification failed. Please try again.");
+    }
+
     await appwrite.createEmailPasswordSession(email.value, password.value);
     const store = useAppwriteStore();
     await store.initAuth();
     await navigateTo("/documents");
   } catch (e) {
     error.value = e instanceof Error ? e.message : "An error occurred";
+
+    // A verified token is single-use
+    token.value = "";
+    turnstile.value?.reset();
   } finally {
     isLoading.value = false;
   }
@@ -46,7 +74,7 @@ async function signIn() {
       <form class="space-y-4" @submit.prevent="signIn">
         <div>
           <label for="email" class="block text-sm font-medium mb-1">
-            {{ t("email") }}
+            {{ capitalize($t("email")) }}
           </label>
           <input
             id="email"
@@ -61,7 +89,7 @@ async function signIn() {
 
         <div>
           <label for="password" class="block text-sm font-medium mb-1">
-            {{ t("password") }}
+            {{ capitalize($t("password")) }}
           </label>
           <input
             id="password"
@@ -73,6 +101,14 @@ async function signIn() {
             placeholder="••••••••"
           />
         </div>
+
+        <NuxtTurnstile
+          ref="turnstile"
+          v-model="token"
+          :options="{
+            size: 'flexible',
+          }"
+        />
 
         <p v-if="error" class="text-sm text-red-500">{{ error }}</p>
 
@@ -108,16 +144,14 @@ async function signIn() {
     "authSignInPrompt": "Sign in to save your work and access it from anywhere",
     "authSigningIn": "Signing in...",
     "authSignUp": "Create one",
-    "authNoAccount": "No account?",
-    "password": "Password"
+    "authNoAccount": "No account?"
   },
   "fr": {
     "authSignIn": "Se connecter",
     "authSignInPrompt": "Connectez-vous pour sauvegarder votre travail et y accéder depuis n'importe où",
     "authSigningIn": "Connexion en cours...",
     "authSignUp": "Créez-en un",
-    "authNoAccount": "Pas de compte ?",
-    "password": "Mot de passe"
+    "authNoAccount": "Pas de compte ?"
   }
 }
 </i18n>

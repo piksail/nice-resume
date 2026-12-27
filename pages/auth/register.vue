@@ -14,14 +14,38 @@ const appwrite = useAppwrite();
 const name = ref("");
 const email = ref("");
 const password = ref("");
+const token = ref("");
 const isLoading = ref(false);
 const error = ref("");
 
+const turnstile = ref();
+
 async function signUp() {
   if (!email.value || !password.value) return;
+
+  if (!token.value) {
+    error.value = "Please complete the security verification.";
+    return;
+  }
+
   isLoading.value = true;
   error.value = "";
+
   try {
+    const verification = await $fetch<{ success: boolean }>(
+      "/api/verify-captcha",
+      {
+        method: "POST",
+        body: {
+          token: token.value,
+        },
+      },
+    );
+
+    if (!verification.success) {
+      throw new Error("Security verification failed. Please try again.");
+    }
+
     await appwrite.createAccount(
       email.value,
       password.value,
@@ -33,6 +57,10 @@ async function signUp() {
     await navigateTo("/documents");
   } catch (e) {
     error.value = e instanceof Error ? e.message : "An error occurred";
+
+    // A verified token is single-use
+    token.value = "";
+    turnstile.value?.reset();
   } finally {
     isLoading.value = false;
   }
@@ -52,7 +80,7 @@ async function signUp() {
       <form class="space-y-4" @submit.prevent="signUp">
         <div>
           <label for="name" class="block text-sm font-medium mb-1">
-            {{ t("name") }}
+            {{ capitalize($t("name")) }}
           </label>
           <input
             id="name"
@@ -66,7 +94,7 @@ async function signUp() {
 
         <div>
           <label for="email" class="block text-sm font-medium mb-1">
-            {{ t("email") }}
+            {{ capitalize($t("email")) }}
           </label>
           <input
             id="email"
@@ -81,7 +109,7 @@ async function signUp() {
 
         <div>
           <label for="password" class="block text-sm font-medium mb-1">
-            {{ t("password") }}
+            {{ capitalize($t("password")) }}
           </label>
           <input
             id="password"
@@ -93,6 +121,14 @@ async function signUp() {
             placeholder="••••••••"
           />
         </div>
+
+        <NuxtTurnstile
+          ref="turnstile"
+          v-model="token"
+          :options="{
+            size: 'flexible',
+          }"
+        />
 
         <p v-if="error" class="text-sm text-red-500">{{ error }}</p>
 
@@ -127,17 +163,13 @@ async function signUp() {
     "authSignUp": "Create account",
     "authSignUpPrompt": "Create an account to save your work and access it from anywhere",
     "authSigningUp": "Creating account...",
-    "authHasAccount": "Already have an account?",
-    "name": "Name",
-    "password": "Password"
+    "authHasAccount": "Already have an account?"
   },
   "fr": {
     "authSignUp": "Créer un compte",
     "authSignUpPrompt": "Créez un compte pour sauvegarder votre travail et y accéder depuis n'importe où",
     "authSigningUp": "Création du compte...",
-    "authHasAccount": "Vous avez déjà un compte ?",
-    "name": "Nom",
-    "password": "Mot de passe"
+    "authHasAccount": "Vous avez déjà un compte ?"
   }
 }
 </i18n>

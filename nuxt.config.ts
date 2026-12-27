@@ -13,6 +13,7 @@ export default defineNuxtConfig({
     "@nuxt/ui",
     "@nuxtjs/i18n",
     "@nuxtjs/seo",
+    "@nuxtjs/turnstile",
     "@pinia/nuxt",
     "@pinia-plugin-persistedstate/nuxt",
     "@sentry/nuxt/module",
@@ -23,11 +24,26 @@ export default defineNuxtConfig({
   vite: {
     plugins: [tailwindcss()],
     optimizeDeps: {
-      include: ["@heroicons/vue/16/solid", "vue3-simple-icons"],
+      include: [
+        "@heroicons/vue/16/solid",
+        "@intlify/core",
+        "@intlify/core-base",
+        "@intlify/message-compiler",
+        "@intlify/shared",
+        "@intlify/utils/h3",
+        "html2canvas",
+        "ufo",
+        "vue-i18n",
+        "vue3-simple-icons",
+      ],
     },
   },
 
   runtimeConfig: {
+    turnstile: {
+      secretKey: process.env.NUXT_TURNSTILE_SECRET_KEY,
+    },
+
     public: {
       sentry: {
         dsn: process.env.SENTRY_DSN,
@@ -46,6 +62,11 @@ export default defineNuxtConfig({
   },
 
   ssr: false,
+
+  routeRules: {
+    "/": { ssr: true },
+    // Let all other pages behave like SPA
+  },
 
   app: {
     head: {
@@ -94,11 +115,11 @@ export default defineNuxtConfig({
 
   ogImage: { enabled: false },
 
-  routeRules: {
-    "/editor": { ssr: false },
-  },
-
   compatibilityDate: "2024-07-23",
+
+  turnstile: {
+    siteKey: process.env.NUXT_TURNSTILE_SITE_KEY,
+  },
 
   sentry: {
     sourceMapsUploadOptions: {
