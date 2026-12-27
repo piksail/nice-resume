@@ -24,6 +24,8 @@ import type {
 
 // export const APP_NAME = "Pebroù Ruz";
 export const APP_NAME = "Pebr";
+export const APP_DESCRIPTION = "Resume builder for job applications";
+export const APP_URL = "https://nice-resume.piksail.com/";
 
 export const A4_HEIGHT = 297; // In mm
 export const A4_WIDTH = 210; // In mm
@@ -42,6 +44,8 @@ export const localeLabels: { [key in LocaleCode]: string } = {
 };
 
 export const documentTypes: DocumentType[] = ["resume", "letter", "email"];
+
+export const dbDocumentTypes = ["CV", "CL", "ES"] as const;
 
 export const iconTypes: ContactDetail["type"][] = ["personal", "social"];
 

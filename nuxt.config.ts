@@ -1,5 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import vue from "@vitejs/plugin-vue";
+import { APP_DESCRIPTION, APP_NAME, APP_URL } from "./globals";
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -12,6 +13,7 @@ export default defineNuxtConfig({
     "@nuxt/ui",
     "@nuxtjs/i18n",
     "@nuxtjs/seo",
+    "@nuxtjs/turnstile",
     "@pinia/nuxt",
     "@pinia-plugin-persistedstate/nuxt",
     "@sentry/nuxt/module",
@@ -22,15 +24,35 @@ export default defineNuxtConfig({
   vite: {
     plugins: [tailwindcss()],
     optimizeDeps: {
-      include: ["@heroicons/vue/16/solid", "vue3-simple-icons"],
+      include: [
+        "@heroicons/vue/16/solid",
+        "@intlify/core",
+        "@intlify/core-base",
+        "@intlify/message-compiler",
+        "@intlify/shared",
+        "@intlify/utils/h3",
+        "html2canvas",
+        "ufo",
+        "vue-i18n",
+        "vue3-simple-icons",
+      ],
     },
   },
 
   runtimeConfig: {
+    turnstile: {
+      secretKey: process.env.NUXT_TURNSTILE_SECRET_KEY,
+    },
+
     public: {
       sentry: {
         dsn: process.env.SENTRY_DSN,
       },
+      appwriteEndpoint: process.env.APPWRITE_ENDPOINT || "https://localhost/v1",
+      appwriteProjectId: process.env.APPWRITE_PROJECT_ID || "",
+      appwriteDatabaseId: process.env.APPWRITE_DATABASE_ID || "",
+      appwriteCollectionId: process.env.APPWRITE_COLLECTION_ID || "",
+      appwriteBucketId: process.env.APPWRITE_BUCKET_ID || "",
     },
   },
 
@@ -41,11 +63,17 @@ export default defineNuxtConfig({
 
   ssr: false,
 
+  routeRules: {
+    "/": { ssr: true },
+    // Let all other pages behave like SPA
+  },
+
   app: {
     head: {
       htmlAttrs: {
         lang: "en-US",
       },
+      titleTemplate: `%s | ${APP_NAME}`,
     },
     baseURL: "/",
   },
@@ -75,9 +103,9 @@ export default defineNuxtConfig({
   },
 
   site: {
-    url: "https://nice-resume.piksail.com/",
-    name: "Nice Resume",
-    description: "Resume builder for job applications",
+    url: APP_URL,
+    name: APP_NAME,
+    description: APP_DESCRIPTION,
     indexable: false,
   },
 
@@ -87,11 +115,11 @@ export default defineNuxtConfig({
 
   ogImage: { enabled: false },
 
-  routeRules: {
-    "/editor": { ssr: false },
-  },
-
   compatibilityDate: "2024-07-23",
+
+  turnstile: {
+    siteKey: process.env.NUXT_TURNSTILE_SITE_KEY,
+  },
 
   sentry: {
     sourceMapsUploadOptions: {
